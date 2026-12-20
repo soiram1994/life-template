@@ -1,0 +1,13 @@
+# Runs Claude Code headless on the repo with the weekly review prompt: clean up, answer from the repo,
+# write notes/reviews/<day>-weekly.md, ask only high-level questions. Adjust User and paths.
+[Unit]
+Description=life: weekly repo cleanup and context questions
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=life
+WorkingDirectory=/home/life/life
+ExecStartPre=/usr/bin/git pull --ff-only
+ExecStart=/bin/sh -c 'claude -p --allowedTools "Read,Grep,Glob,Edit,Write" < ops/review-prompt.md && bun test && git add notes && git commit -qm "review: weekly cleanup" && git push -q'
